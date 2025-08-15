@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useForm } from "react-hook-form";
@@ -87,12 +87,12 @@ export default function Inventory() {
   };
 
   // Filter products
-  const filteredProducts = products?.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         product.sku.toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredProducts = Array.isArray(products) ? products.filter((product: any) => {
+    const matchesSearch = product.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         product.sku?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === "all" || product.categoryId === categoryFilter;
     return matchesSearch && matchesCategory;
-  }) || [];
+  }) : [];
 
   // Get stock level info
   const getStockLevel = (product: any) => {
@@ -116,11 +116,11 @@ export default function Inventory() {
   };
 
   // Chart data for stock levels per category
-  const stockByCategory = categories?.map(category => ({
+  const stockByCategory = Array.isArray(categories) ? categories.map((category: any) => ({
     name: category.name,
-    totalStock: products?.filter(p => p.categoryId === category.id)
-      .reduce((sum, p) => sum + p.stockLevel, 0) || 0
-  })) || [];
+    totalStock: Array.isArray(products) ? products.filter((p: any) => p.categoryId === category.id)
+      .reduce((sum: number, p: any) => sum + (p.stockLevel || 0), 0) : 0
+  })) : [];
 
   return (
     <div className="p-6 space-y-6" data-testid="inventory-page">
@@ -145,6 +145,9 @@ export default function Inventory() {
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
+              <DialogDescription>
+                Add a new product to your inventory with all the necessary details.
+              </DialogDescription>
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -185,7 +188,7 @@ export default function Inventory() {
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
-                        <Input placeholder="Product description" {...field} data-testid="input-description" />
+                        <Input placeholder="Product description" {...field} value={field.value || ""} data-testid="input-description" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -205,11 +208,11 @@ export default function Inventory() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {categories?.map((category) => (
+                          {Array.isArray(categories) ? categories.map((category: any) => (
                             <SelectItem key={category.id} value={category.id}>
                               {category.name}
                             </SelectItem>
-                          ))}
+                          )) : null}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -356,11 +359,11 @@ export default function Inventory() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Categories</SelectItem>
-                  {categories?.map((category) => (
+                  {Array.isArray(categories) ? categories.map((category: any) => (
                     <SelectItem key={category.id} value={category.id}>
                       {category.name}
                     </SelectItem>
-                  ))}
+                  )) : null}
                 </SelectContent>
               </Select>
             </div>
@@ -386,8 +389,8 @@ export default function Inventory() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredProducts.map((product) => {
-                    const category = categories?.find(c => c.id === product.categoryId);
+                  {filteredProducts.map((product: any) => {
+                    const category = Array.isArray(categories) ? categories.find((c: any) => c.id === product.categoryId) : null;
                     const stockInfo = getStockLevel(product);
                     return (
                       <tr key={product.id} className="border-b hover:bg-gray-50" data-testid={`product-row-${product.id}`}>

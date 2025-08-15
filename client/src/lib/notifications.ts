@@ -65,18 +65,6 @@ class NotificationService {
         tag: options.tag,
         data: options.data,
         requireInteraction: options.requireInteraction || false,
-        actions: [
-          {
-            action: 'take',
-            title: 'Take Now',
-            icon: '/icon-check.png'
-          },
-          {
-            action: 'snooze',
-            title: 'Snooze',
-            icon: '/icon-snooze.png'
-          }
-        ]
       });
     } else {
       // Fallback to regular notification

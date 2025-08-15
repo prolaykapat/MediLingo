@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useForm } from "react-hook-form";
@@ -84,18 +84,18 @@ export default function Sales() {
   };
 
   // Filter orders
-  const filteredOrders = salesOrders?.filter(order => {
-    const matchesSearch = order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredOrders = Array.isArray(salesOrders) ? salesOrders.filter((order: any) => {
+    const matchesSearch = order.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || order.status === statusFilter;
     return matchesSearch && matchesStatus;
-  }) || [];
+  }) : [];
 
   // Calculate summary stats
-  const totalSales = salesOrders?.reduce((sum, order) => 
-    order.status === "delivered" ? sum + parseFloat(order.totalAmount) : sum, 0
-  ) || 0;
-  const pendingOrders = salesOrders?.filter(order => order.status === "pending").length || 0;
-  const completedOrders = salesOrders?.filter(order => order.status === "delivered").length || 0;
+  const totalSales = Array.isArray(salesOrders) ? salesOrders.reduce((sum: number, order: any) => 
+    order.status === "delivered" ? sum + parseFloat(order.totalAmount || "0") : sum, 0
+  ) : 0;
+  const pendingOrders = Array.isArray(salesOrders) ? salesOrders.filter((order: any) => order.status === "pending").length : 0;
+  const completedOrders = Array.isArray(salesOrders) ? salesOrders.filter((order: any) => order.status === "delivered").length : 0;
 
   // Sample sales trend data
   const salesTrendData = [
@@ -141,6 +141,9 @@ export default function Sales() {
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Create New Sales Order</DialogTitle>
+              <DialogDescription>
+                Create a new sales order for your customer with product details.
+              </DialogDescription>
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -157,11 +160,11 @@ export default function Sales() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {customers?.map((customer) => (
+                          {Array.isArray(customers) ? customers.map((customer: any) => (
                             <SelectItem key={customer.id} value={customer.id}>
                               {customer.name}
                             </SelectItem>
-                          ))}
+                          )) : null}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -190,7 +193,7 @@ export default function Sales() {
                     <FormItem>
                       <FormLabel>Notes (optional)</FormLabel>
                       <FormControl>
-                        <Input placeholder="Order notes..." {...field} data-testid="input-notes" />
+                        <Input placeholder="Order notes..." {...field} value={field.value || ""} data-testid="input-notes" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -333,8 +336,8 @@ export default function Sales() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredOrders.map((order) => {
-                    const customer = customers?.find(c => c.id === order.customerId);
+                  {filteredOrders.map((order: any) => {
+                    const customer = Array.isArray(customers) ? customers.find((c: any) => c.id === order.customerId) : null;
                     return (
                       <tr key={order.id} className="border-b hover:bg-gray-50" data-testid={`order-row-${order.id}`}>
                         <td className="py-3 px-4 font-medium" data-testid={`order-number-${order.id}`}>
