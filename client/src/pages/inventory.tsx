@@ -436,7 +436,17 @@ export default function Inventory() {
                           </Badge>
                         </td>
                         <td className="py-3 px-4">
-                          <Button variant="ghost" size="sm" data-testid={`edit-product-${product.id}`}>
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => {
+                              toast({
+                                title: "Edit Product",
+                                description: `Edit functionality for ${product.name} will be implemented.`,
+                              });
+                            }}
+                            data-testid={`edit-product-${product.id}`}
+                          >
                             <Edit className="w-4 h-4" />
                           </Button>
                         </td>

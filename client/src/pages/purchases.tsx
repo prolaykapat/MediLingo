@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useForm } from "react-hook-form";
@@ -84,18 +84,18 @@ export default function Purchases() {
   };
 
   // Filter orders
-  const filteredOrders = purchaseOrders?.filter(order => {
-    const matchesSearch = order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredOrders = Array.isArray(purchaseOrders) ? purchaseOrders.filter((order: any) => {
+    const matchesSearch = order.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || order.status === statusFilter;
     return matchesSearch && matchesStatus;
-  }) || [];
+  }) : [];
 
   // Calculate summary stats
-  const totalPurchases = purchaseOrders?.reduce((sum, order) => 
-    order.status === "received" ? sum + parseFloat(order.totalAmount) : sum, 0
-  ) || 0;
-  const pendingOrders = purchaseOrders?.filter(order => order.status === "pending").length || 0;
-  const completedOrders = purchaseOrders?.filter(order => order.status === "received").length || 0;
+  const totalPurchases = Array.isArray(purchaseOrders) ? purchaseOrders.reduce((sum: number, order: any) => 
+    order.status === "received" ? sum + parseFloat(order.totalAmount || "0") : sum, 0
+  ) : 0;
+  const pendingOrders = Array.isArray(purchaseOrders) ? purchaseOrders.filter((order: any) => order.status === "pending").length : 0;
+  const completedOrders = Array.isArray(purchaseOrders) ? purchaseOrders.filter((order: any) => order.status === "received").length : 0;
 
   // Sample purchase trend data
   const purchaseTrendData = [
@@ -140,6 +140,9 @@ export default function Purchases() {
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Create New Purchase Order</DialogTitle>
+              <DialogDescription>
+                Create a new purchase order for vendor procurement.
+              </DialogDescription>
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -156,11 +159,11 @@ export default function Purchases() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {vendors?.map((vendor) => (
+                          {Array.isArray(vendors) ? vendors.map((vendor: any) => (
                             <SelectItem key={vendor.id} value={vendor.id}>
                               {vendor.name}
                             </SelectItem>
-                          ))}
+                          )) : null}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -189,7 +192,7 @@ export default function Purchases() {
                     <FormItem>
                       <FormLabel>Notes (optional)</FormLabel>
                       <FormControl>
-                        <Input placeholder="Order notes..." {...field} data-testid="input-notes" />
+                        <Input placeholder="Order notes..." {...field} value={field.value || ""} data-testid="input-notes" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -331,8 +334,8 @@ export default function Purchases() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredOrders.map((order) => {
-                    const vendor = vendors?.find(v => v.id === order.vendorId);
+                  {filteredOrders.map((order: any) => {
+                    const vendor = Array.isArray(vendors) ? vendors.find((v: any) => v.id === order.vendorId) : null;
                     return (
                       <tr key={order.id} className="border-b hover:bg-gray-50" data-testid={`order-row-${order.id}`}>
                         <td className="py-3 px-4 font-medium" data-testid={`order-number-${order.id}`}>

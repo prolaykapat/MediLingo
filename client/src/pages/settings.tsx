@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -216,6 +216,9 @@ export default function Settings() {
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>Add New Category</DialogTitle>
+                      <DialogDescription>
+                        Create a new product category for better organization.
+                      </DialogDescription>
                     </DialogHeader>
                     <Form {...categoryForm}>
                       <form onSubmit={categoryForm.handleSubmit((data) => createCategoryMutation.mutate(data))} className="space-y-4">
@@ -239,7 +242,7 @@ export default function Settings() {
                             <FormItem>
                               <FormLabel>Description</FormLabel>
                               <FormControl>
-                                <Input placeholder="Category description" {...field} data-testid="category-description" />
+                                <Input placeholder="Category description" {...field} value={field.value || ""} data-testid="category-description" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -260,7 +263,7 @@ export default function Settings() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {categories?.map((category) => (
+                  {Array.isArray(categories) ? categories.map((category: any) => (
                     <div key={category.id} className="flex items-center justify-between p-4 border rounded-lg" data-testid={`category-${category.id}`}>
                       <div>
                         <h3 className="font-medium" data-testid={`category-name-${category.id}`}>
@@ -279,7 +282,7 @@ export default function Settings() {
                         </Button>
                       </div>
                     </div>
-                  ))}
+                  )) : null}
                 </div>
               </CardContent>
             </Card>
@@ -299,6 +302,9 @@ export default function Settings() {
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>Add New Vendor</DialogTitle>
+                      <DialogDescription>
+                        Add a new vendor to your supplier network.
+                      </DialogDescription>
                     </DialogHeader>
                     <Form {...vendorForm}>
                       <form onSubmit={vendorForm.handleSubmit((data) => createVendorMutation.mutate(data))} className="space-y-4">
@@ -322,7 +328,7 @@ export default function Settings() {
                             <FormItem>
                               <FormLabel>Email</FormLabel>
                               <FormControl>
-                                <Input placeholder="vendor@example.com" {...field} data-testid="vendor-email" />
+                                <Input placeholder="vendor@example.com" {...field} value={field.value || ""} data-testid="vendor-email" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -335,7 +341,7 @@ export default function Settings() {
                             <FormItem>
                               <FormLabel>Phone</FormLabel>
                               <FormControl>
-                                <Input placeholder="+1-555-0123" {...field} data-testid="vendor-phone" />
+                                <Input placeholder="+1-555-0123" {...field} value={field.value || ""} data-testid="vendor-phone" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -348,7 +354,7 @@ export default function Settings() {
                             <FormItem>
                               <FormLabel>Address</FormLabel>
                               <FormControl>
-                                <Input placeholder="Vendor address" {...field} data-testid="vendor-address" />
+                                <Input placeholder="Vendor address" {...field} value={field.value || ""} data-testid="vendor-address" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -369,7 +375,7 @@ export default function Settings() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {vendors?.map((vendor) => (
+                  {Array.isArray(vendors) ? vendors.map((vendor: any) => (
                     <div key={vendor.id} className="flex items-center justify-between p-4 border rounded-lg" data-testid={`vendor-${vendor.id}`}>
                       <div>
                         <h3 className="font-medium" data-testid={`vendor-name-${vendor.id}`}>
@@ -388,7 +394,7 @@ export default function Settings() {
                         </Button>
                       </div>
                     </div>
-                  ))}
+                  )) : null}
                 </div>
               </CardContent>
             </Card>
@@ -408,6 +414,9 @@ export default function Settings() {
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>Add New Customer</DialogTitle>
+                      <DialogDescription>
+                        Add a new customer to your client database.
+                      </DialogDescription>
                     </DialogHeader>
                     <Form {...customerForm}>
                       <form onSubmit={customerForm.handleSubmit((data) => createCustomerMutation.mutate(data))} className="space-y-4">
@@ -431,7 +440,7 @@ export default function Settings() {
                             <FormItem>
                               <FormLabel>Email</FormLabel>
                               <FormControl>
-                                <Input placeholder="customer@example.com" {...field} data-testid="customer-email" />
+                                <Input placeholder="customer@example.com" {...field} value={field.value || ""} data-testid="customer-email" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -444,7 +453,7 @@ export default function Settings() {
                             <FormItem>
                               <FormLabel>Phone</FormLabel>
                               <FormControl>
-                                <Input placeholder="+1-555-0123" {...field} data-testid="customer-phone" />
+                                <Input placeholder="+1-555-0123" {...field} value={field.value || ""} data-testid="customer-phone" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -457,7 +466,7 @@ export default function Settings() {
                             <FormItem>
                               <FormLabel>Address</FormLabel>
                               <FormControl>
-                                <Input placeholder="Customer address" {...field} data-testid="customer-address" />
+                                <Input placeholder="Customer address" {...field} value={field.value || ""} data-testid="customer-address" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -478,7 +487,7 @@ export default function Settings() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {customers?.map((customer) => (
+                  {Array.isArray(customers) ? customers.map((customer: any) => (
                     <div key={customer.id} className="flex items-center justify-between p-4 border rounded-lg" data-testid={`customer-${customer.id}`}>
                       <div>
                         <h3 className="font-medium" data-testid={`customer-name-${customer.id}`}>
@@ -497,7 +506,7 @@ export default function Settings() {
                         </Button>
                       </div>
                     </div>
-                  ))}
+                  )) : null}
                 </div>
               </CardContent>
             </Card>
