@@ -1,0 +1,603 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaMed - Language Learning & Medication Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#2563EB',
+                        'primary-light': '#3B82F6',
+                        'secondary': '#10B981',
+                        'accent': '#F59E0B',
+                        'surface': '#FFFFFF',
+                        'background': '#F8FAFC',
+                        'text-primary': '#1F2937',
+                        'text-secondary': '#6B7280',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .floating-action-btn {
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+        .card-shadow {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-background font-inter">
+    <!-- @COMPONENT: AppShell [main container with navigation] -->
+    <div class="min-h-screen flex flex-col">
+        
+        <!-- Top App Bar -->
+        <!-- @COMPONENT: TopAppBar [title and notifications] -->
+        <header class="bg-surface shadow-sm border-b border-gray-100 sticky top-0 z-50">
+            <div class="px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-brain text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-lg font-semibold text-text-primary">LinguaMed</h1>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <!-- @COMPONENT: NotificationBadge [shows pending reminders] -->
+                    <button class="relative p-2 rounded-full hover:bg-gray-50 transition-colors" data-event="click:showNotifications">
+                        <i class="fas fa-bell text-text-secondary"></i>
+                        <!-- @STATE: notificationCount:number -->
+                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-accent text-white text-xs rounded-full flex items-center justify-center" data-bind="notifications.unreadCount">3</span>
+                    </button>
+                    <button class="p-2 rounded-full hover:bg-gray-50 transition-colors" data-event="click:openProfile">
+                        <i class="fas fa-user-circle text-text-secondary text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: TopAppBar -->
+
+        <!-- Main Content -->
+        <main class="flex-1 pb-20">
+            
+            <!-- Dashboard Overview -->
+            <!-- @COMPONENT: DashboardOverview [daily summary and quick actions] -->
+            <section class="px-4 py-6">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-semibold text-text-primary mb-2" data-bind="user.greeting">Good morning, Alex!</h2>
+                    <p class="text-text-secondary">Stay on track with your learning and health goals</p>
+                </div>
+
+                <!-- Today's Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <!-- @MAP: summaryCards.map(card => ( -->
+                    <div class="bg-surface rounded-xl p-4 card-shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-graduation-cap text-primary"></i>
+                            </div>
+                            <span class="text-2xl font-bold text-text-primary" data-bind="stats.wordsLearned">12</span>
+                        </div>
+                        <h3 class="font-medium text-text-primary">Words Learned</h3>
+                        <p class="text-sm text-text-secondary">Today</p>
+                    </div>
+
+                    <div class="bg-surface rounded-xl p-4 card-shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-10 h-10 bg-secondary/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-pills text-secondary"></i>
+                            </div>
+                            <span class="text-2xl font-bold text-text-primary" data-bind="stats.medicationsTaken">3/4</span>
+                        </div>
+                        <h3 class="font-medium text-text-primary">Medications</h3>
+                        <p class="text-sm text-text-secondary">Taken today</p>
+                    </div>
+
+                    <div class="bg-surface rounded-xl p-4 card-shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-clock text-accent"></i>
+                            </div>
+                            <span class="text-2xl font-bold text-text-primary" data-bind="stats.studyStreak">7</span>
+                        </div>
+                        <h3 class="font-medium text-text-primary">Day Streak</h3>
+                        <p class="text-sm text-text-secondary">Learning</p>
+                    </div>
+
+                    <div class="bg-surface rounded-xl p-4 card-shadow">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-bell text-red-500"></i>
+                            </div>
+                            <span class="text-2xl font-bold text-text-primary" data-bind="stats.upcomingReminders">2</span>
+                        </div>
+                        <h3 class="font-medium text-text-primary">Reminders</h3>
+                        <p class="text-sm text-text-secondary">Next 2 hours</p>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-surface rounded-xl p-6 card-shadow mb-6">
+                    <h3 class="text-lg font-semibold text-text-primary mb-4">Quick Actions</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <button class="flex flex-col items-center p-4 rounded-lg bg-primary/5 hover:bg-primary/10 transition-colors" data-event="click:startLearning">
+                            <i class="fas fa-play text-primary text-xl mb-2"></i>
+                            <span class="text-sm font-medium text-text-primary">Start Learning</span>
+                        </button>
+                        <button class="flex flex-col items-center p-4 rounded-lg bg-secondary/5 hover:bg-secondary/10 transition-colors" data-event="click:logMedication">
+                            <i class="fas fa-check text-secondary text-xl mb-2"></i>
+                            <span class="text-sm font-medium text-text-primary">Log Medication</span>
+                        </button>
+                        <button class="flex flex-col items-center p-4 rounded-lg bg-accent/5 hover:bg-accent/10 transition-colors" data-event="click:viewSchedule">
+                            <i class="fas fa-calendar text-accent text-xl mb-2"></i>
+                            <span class="text-sm font-medium text-text-primary">View Schedule</span>
+                        </button>
+                        <button class="flex flex-col items-center p-4 rounded-lg bg-purple-50 hover:bg-purple-100 transition-colors" data-event="click:viewProgress">
+                            <i class="fas fa-chart-line text-purple-600 text-xl mb-2"></i>
+                            <span class="text-sm font-medium text-text-primary">View Progress</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: DashboardOverview -->
+
+            <!-- Language Learning Section -->
+            <!-- @COMPONENT: LanguageLearningSection [vocabulary and practice modules] -->
+            <section class="px-4 py-6 bg-white">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold text-text-primary">Language Learning</h2>
+                    <button class="text-primary font-medium hover:text-primary-light transition-colors" data-event="click:viewAllLessons">View All</button>
+                </div>
+
+                <!-- Current Lesson Progress -->
+                <div class="bg-gradient-to-r from-primary to-primary-light rounded-xl p-6 text-white mb-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-semibold" data-bind="currentLesson.title">Spanish Basics - Medical Terms</h3>
+                            <p class="opacity-90" data-bind="currentLesson.description">Learn essential medical vocabulary</p>
+                        </div>
+                        <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
+                            <span class="text-xl font-bold" data-bind="currentLesson.progress">68%</span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-white/20 rounded-full h-2">
+                        <div class="bg-white h-2 rounded-full" style="width: 68%" data-bind-style="width: ${currentLesson.progress}%"></div>
+                    </div>
+                    <button class="mt-4 bg-white text-primary px-6 py-2 rounded-lg font-medium hover:bg-gray-50 transition-colors" data-event="click:continueLesson">
+                        Continue Learning
+                    </button>
+                </div>
+
+                <!-- Vocabulary Cards -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-medium text-text-primary mb-4">Today's Vocabulary</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- @MAP: vocabularyCards.map(card => ( -->
+                        <div class="bg-surface rounded-lg p-4 border border-gray-100 hover:shadow-md transition-all cursor-pointer" data-event="click:practiceWord">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-lg font-semibold text-text-primary" data-bind="word.spanish">Medicina</span>
+                                <button class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors">
+                                    <i class="fas fa-volume-up text-text-secondary text-sm"></i>
+                                </button>
+                            </div>
+                            <p class="text-text-secondary mb-2" data-bind="word.english">Medicine</p>
+                            <div class="flex items-center space-x-2">
+                                <div class="flex space-x-1">
+                                    <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                    <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                    <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                    <div class="w-2 h-2 bg-gray-200 rounded-full"></div>
+                                    <div class="w-2 h-2 bg-gray-200 rounded-full"></div>
+                                </div>
+                                <span class="text-xs text-text-secondary" data-bind="word.mastery">60% mastered</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-surface rounded-lg p-4 border border-gray-100 hover:shadow-md transition-all cursor-pointer" data-event="click:practiceWord">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-lg font-semibold text-text-primary" data-bind="word.spanish">Dolor</span>
+                                <button class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors">
+                                    <i class="fas fa-volume-up text-text-secondary text-sm"></i>
+                                </button>
+                            </div>
+                            <p class="text-text-secondary mb-2" data-bind="word.english">Pain</p>
+                            <div class="flex items-center space-x-2">
+                                <div class="flex space-x-1">
+                                    <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                    <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                    <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                    <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                    <div class="w-2 h-2 bg-gray-200 rounded-full"></div>
+                                </div>
+                                <span class="text-xs text-text-secondary" data-bind="word.mastery">80% mastered</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-surface rounded-lg p-4 border border-gray-100 hover:shadow-md transition-all cursor-pointer" data-event="click:practiceWord">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-lg font-semibold text-text-primary" data-bind="word.spanish">Píldora</span>
+                                <button class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors">
+                                    <i class="fas fa-volume-up text-text-secondary text-sm"></i>
+                                </button>
+                            </div>
+                            <p class="text-text-secondary mb-2" data-bind="word.english">Pill</p>
+                            <div class="flex items-center space-x-2">
+                                <div class="flex space-x-1">
+                                    <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                    <div class="w-2 h-2 bg-secondary rounded-full"></div>
+                                    <div class="w-2 h-2 bg-gray-200 rounded-full"></div>
+                                    <div class="w-2 h-2 bg-gray-200 rounded-full"></div>
+                                    <div class="w-2 h-2 bg-gray-200 rounded-full"></div>
+                                </div>
+                                <span class="text-xs text-text-secondary" data-bind="word.mastery">40% mastered</span>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: LanguageLearningSection -->
+
+            <!-- Medication Management Section -->
+            <!-- @COMPONENT: MedicationSection [schedules, reminders, and logging] -->
+            <section class="px-4 py-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold text-text-primary">Medication Management</h2>
+                    <button class="text-primary font-medium hover:text-primary-light transition-colors" data-event="click:addMedication">
+                        <i class="fas fa-plus mr-1"></i>Add New
+                    </button>
+                </div>
+
+                <!-- Next Medication Alert -->
+                <div class="bg-accent/5 border border-accent/20 rounded-xl p-4 mb-6">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-accent"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-text-primary" data-bind="nextMedication.name">Lisinopril 10mg</h3>
+                            <p class="text-text-secondary text-sm" data-bind="nextMedication.timeRemaining">Due in 15 minutes (2:30 PM)</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="px-4 py-2 bg-accent text-white rounded-lg font-medium hover:bg-accent/90 transition-colors" data-event="click:takeMedication">
+                                Take Now
+                            </button>
+                            <button class="px-4 py-2 bg-gray-100 text-text-primary rounded-lg font-medium hover:bg-gray-200 transition-colors" data-event="click:snoozeMedication">
+                                Snooze
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Schedule -->
+                <div class="bg-surface rounded-xl p-6 card-shadow mb-6">
+                    <h3 class="text-lg font-semibold text-text-primary mb-4">Today's Schedule</h3>
+                    <div class="space-y-4">
+                        <!-- @MAP: todayMedications.map(med => ( -->
+                        <div class="flex items-center space-x-4 p-3 rounded-lg bg-gray-50">
+                            <div class="w-3 h-3 bg-secondary rounded-full flex-shrink-0" data-mock="true"></div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-text-primary" data-bind="medication.name">Metformin 500mg</h4>
+                                    <span class="text-sm text-text-secondary" data-bind="medication.time">8:00 AM</span>
+                                </div>
+                                <p class="text-sm text-text-secondary" data-bind="medication.notes">With breakfast</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-1 bg-secondary text-white text-xs rounded-full">Taken</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-4 p-3 rounded-lg bg-gray-50">
+                            <div class="w-3 h-3 bg-secondary rounded-full flex-shrink-0" data-mock="true"></div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-text-primary" data-bind="medication.name">Vitamin D 1000 IU</h4>
+                                    <span class="text-sm text-text-secondary" data-bind="medication.time">12:00 PM</span>
+                                </div>
+                                <p class="text-sm text-text-secondary" data-bind="medication.notes">With lunch</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-1 bg-secondary text-white text-xs rounded-full">Taken</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-4 p-3 rounded-lg bg-accent/5 border border-accent/20">
+                            <div class="w-3 h-3 bg-accent rounded-full flex-shrink-0 animate-pulse" data-mock="true"></div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-text-primary" data-bind="medication.name">Lisinopril 10mg</h4>
+                                    <span class="text-sm text-accent font-medium" data-bind="medication.time">2:30 PM</span>
+                                </div>
+                                <p class="text-sm text-text-secondary" data-bind="medication.notes">For blood pressure</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button class="px-3 py-1 bg-accent text-white text-xs rounded-full hover:bg-accent/90 transition-colors" data-event="click:takeMedicationQuick">
+                                    Take
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-4 p-3 rounded-lg bg-gray-50">
+                            <div class="w-3 h-3 bg-gray-300 rounded-full flex-shrink-0" data-mock="true"></div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-text-primary" data-bind="medication.name">Omega-3 Fish Oil</h4>
+                                    <span class="text-sm text-text-secondary" data-bind="medication.time">6:00 PM</span>
+                                </div>
+                                <p class="text-sm text-text-secondary" data-bind="medication.notes">With dinner</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-1 bg-gray-300 text-white text-xs rounded-full">Pending</span>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: MedicationSection -->
+
+            <!-- Calendar/Schedule View -->
+            <!-- @COMPONENT: CalendarView [weekly/monthly medication and learning schedule] -->
+            <section class="px-4 py-6 bg-white">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold text-text-primary">Weekly View</h2>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 bg-primary text-white text-sm rounded-lg" data-event="click:showWeekView">Week</button>
+                        <button class="px-3 py-1 bg-gray-100 text-text-secondary text-sm rounded-lg hover:bg-gray-200 transition-colors" data-event="click:showMonthView">Month</button>
+                    </div>
+                </div>
+
+                <!-- Week Navigation -->
+                <div class="flex items-center justify-between mb-6">
+                    <button class="p-2 rounded-lg hover:bg-gray-100 transition-colors" data-event="click:previousWeek">
+                        <i class="fas fa-chevron-left text-text-secondary"></i>
+                    </button>
+                    <h3 class="font-medium text-text-primary" data-bind="calendar.weekRange">Jan 15 - Jan 21, 2024</h3>
+                    <button class="p-2 rounded-lg hover:bg-gray-100 transition-colors" data-event="click:nextWeek">
+                        <i class="fas fa-chevron-right text-text-secondary"></i>
+                    </button>
+                </div>
+
+                <!-- Week Calendar -->
+                <div class="bg-surface rounded-xl card-shadow overflow-hidden">
+                    <!-- Days Header -->
+                    <div class="grid grid-cols-7 bg-gray-50">
+                        <!-- @MAP: weekDays.map(day => ( -->
+                        <div class="p-3 text-center">
+                            <div class="text-xs font-medium text-text-secondary mb-1" data-bind="day.name">Mon</div>
+                            <div class="w-8 h-8 mx-auto bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium" data-bind="day.date">15</div>
+                        </div>
+                        <div class="p-3 text-center">
+                            <div class="text-xs font-medium text-text-secondary mb-1" data-bind="day.name">Tue</div>
+                            <div class="w-8 h-8 mx-auto flex items-center justify-center text-sm font-medium text-text-primary" data-bind="day.date">16</div>
+                        </div>
+                        <div class="p-3 text-center">
+                            <div class="text-xs font-medium text-text-secondary mb-1" data-bind="day.name">Wed</div>
+                            <div class="w-8 h-8 mx-auto flex items-center justify-center text-sm font-medium text-text-primary" data-bind="day.date">17</div>
+                        </div>
+                        <div class="p-3 text-center">
+                            <div class="text-xs font-medium text-text-secondary mb-1" data-bind="day.name">Thu</div>
+                            <div class="w-8 h-8 mx-auto flex items-center justify-center text-sm font-medium text-text-primary" data-bind="day.date">18</div>
+                        </div>
+                        <div class="p-3 text-center">
+                            <div class="text-xs font-medium text-text-secondary mb-1" data-bind="day.name">Fri</div>
+                            <div class="w-8 h-8 mx-auto flex items-center justify-center text-sm font-medium text-text-primary" data-bind="day.date">19</div>
+                        </div>
+                        <div class="p-3 text-center">
+                            <div class="text-xs font-medium text-text-secondary mb-1" data-bind="day.name">Sat</div>
+                            <div class="w-8 h-8 mx-auto flex items-center justify-center text-sm font-medium text-text-primary" data-bind="day.date">20</div>
+                        </div>
+                        <div class="p-3 text-center">
+                            <div class="text-xs font-medium text-text-secondary mb-1" data-bind="day.name">Sun</div>
+                            <div class="w-8 h-8 mx-auto flex items-center justify-center text-sm font-medium text-text-primary" data-bind="day.date">21</div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+
+                    <!-- Events/Schedule -->
+                    <div class="p-4 space-y-3">
+                        <!-- @MAP: weekEvents.map(event => ( -->
+                        <div class="flex items-center space-x-3 p-3 bg-secondary/5 border border-secondary/20 rounded-lg">
+                            <div class="w-3 h-3 bg-secondary rounded-full flex-shrink-0"></div>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-text-primary" data-bind="event.title">Morning Medication</h4>
+                                <p class="text-sm text-text-secondary" data-bind="event.time">8:00 AM - Metformin, Vitamin D</p>
+                            </div>
+                            <span class="text-xs bg-secondary text-white px-2 py-1 rounded-full">Completed</span>
+                        </div>
+
+                        <div class="flex items-center space-x-3 p-3 bg-primary/5 border border-primary/20 rounded-lg">
+                            <div class="w-3 h-3 bg-primary rounded-full flex-shrink-0"></div>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-text-primary" data-bind="event.title">Spanish Lesson</h4>
+                                <p class="text-sm text-text-secondary" data-bind="event.time">10:00 AM - Medical vocabulary</p>
+                            </div>
+                            <span class="text-xs bg-primary text-white px-2 py-1 rounded-full">Scheduled</span>
+                        </div>
+
+                        <div class="flex items-center space-x-3 p-3 bg-accent/5 border border-accent/20 rounded-lg">
+                            <div class="w-3 h-3 bg-accent rounded-full flex-shrink-0 animate-pulse"></div>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-text-primary" data-bind="event.title">Blood Pressure Medication</h4>
+                                <p class="text-sm text-text-secondary" data-bind="event.time">2:30 PM - Lisinopril</p>
+                            </div>
+                            <span class="text-xs bg-accent text-white px-2 py-1 rounded-full">Due Soon</span>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: CalendarView -->
+
+            <!-- Progress Tracking -->
+            <!-- @COMPONENT: ProgressSection [charts and statistics] -->
+            <section class="px-4 py-6">
+                <h2 class="text-xl font-semibold text-text-primary mb-6">Progress Overview</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Learning Progress -->
+                    <div class="bg-surface rounded-xl p-6 card-shadow">
+                        <h3 class="text-lg font-medium text-text-primary mb-4">Learning Progress</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-text-primary">Vocabulary Mastery</span>
+                                    <span class="text-sm text-text-secondary" data-bind="progress.vocabulary">73%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-primary h-2 rounded-full" style="width: 73%" data-bind-style="width: ${progress.vocabulary}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-text-primary">Grammar</span>
+                                    <span class="text-sm text-text-secondary" data-bind="progress.grammar">45%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-primary h-2 rounded-full" style="width: 45%" data-bind-style="width: ${progress.grammar}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-text-primary">Pronunciation</span>
+                                    <span class="text-sm text-text-secondary" data-bind="progress.pronunciation">62%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-primary h-2 rounded-full" style="width: 62%" data-bind-style="width: ${progress.pronunciation}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Medication Adherence -->
+                    <div class="bg-surface rounded-xl p-6 card-shadow">
+                        <h3 class="text-lg font-medium text-text-primary mb-4">Medication Adherence</h3>
+                        <div class="text-center mb-4">
+                            <div class="w-24 h-24 mx-auto bg-secondary/10 rounded-full flex items-center justify-center mb-3">
+                                <span class="text-2xl font-bold text-secondary" data-bind="adherence.percentage">87%</span>
+                            </div>
+                            <p class="text-sm text-text-secondary">This week's adherence rate</p>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-text-secondary">Doses taken on time</span>
+                                <span class="text-sm font-medium text-text-primary" data-bind="adherence.onTime">23/26</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-text-secondary">Missed doses</span>
+                                <span class="text-sm font-medium text-text-primary" data-bind="adherence.missed">2</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-text-secondary">Late doses</span>
+                                <span class="text-sm font-medium text-text-primary" data-bind="adherence.late">1</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: ProgressSection -->
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <!-- @COMPONENT: BottomNavigation [primary app navigation] -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-surface border-t border-gray-100 z-40">
+            <div class="grid grid-cols-5 h-16">
+                <button class="flex flex-col items-center justify-center space-y-1 text-primary" data-event="click:navigate" data-route="dashboard">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </button>
+                <button class="flex flex-col items-center justify-center space-y-1 text-text-secondary hover:text-primary transition-colors" data-event="click:navigate" data-route="learning">
+                    <i class="fas fa-graduation-cap text-lg"></i>
+                    <span class="text-xs font-medium">Learn</span>
+                </button>
+                <button class="flex flex-col items-center justify-center space-y-1 text-text-secondary hover:text-primary transition-colors" data-event="click:navigate" data-route="medications">
+                    <i class="fas fa-pills text-lg"></i>
+                    <span class="text-xs font-medium">Meds</span>
+                </button>
+                <button class="flex flex-col items-center justify-center space-y-1 text-text-secondary hover:text-primary transition-colors" data-event="click:navigate" data-route="calendar">
+                    <i class="fas fa-calendar text-lg"></i>
+                    <span class="text-xs font-medium">Calendar</span>
+                </button>
+                <button class="flex flex-col items-center justify-center space-y-1 text-text-secondary hover:text-primary transition-colors" data-event="click:navigate" data-route="progress">
+                    <i class="fas fa-chart-line text-lg"></i>
+                    <span class="text-xs font-medium">Progress</span>
+                </button>
+            </div>
+        </nav>
+        <!-- @END_COMPONENT: BottomNavigation -->
+
+        <!-- Floating Action Button -->
+        <!-- @COMPONENT: FloatingActionButton [quick medication logging] -->
+        <button class="fixed bottom-20 right-4 w-14 h-14 bg-accent text-white rounded-full shadow-lg floating-action-btn hover:bg-accent/90 transition-all z-30" data-event="click:quickLog">
+            <i class="fas fa-plus text-xl"></i>
+        </button>
+        <!-- @END_COMPONENT: FloatingActionButton -->
+
+    </div>
+    <!-- @END_COMPONENT: AppShell -->
+
+    <script>
+        // TODO: Implement PWA service worker, notification handling, and offline storage
+        // TODO: Add medication reminder push notifications
+        // TODO: Implement language learning progress tracking
+        // TODO: Add calendar integration for medication schedules
+        // TODO: Implement speech synthesis for vocabulary pronunciation
+        
+        (function() {
+            // Basic interaction handlers for demo purposes
+            // TODO: Replace with proper state management (Redux, Zustand, etc.)
+            
+            // Navigation handling
+            document.addEventListener('click', function(e) {
+                const button = e.target.closest('[data-event]');
+                if (!button) return;
+                
+                const event = button.getAttribute('data-event');
+                console.log('Event triggered:', event);
+                
+                // TODO: Implement proper routing and state updates
+                // This is just for demo visual feedback
+                if (event.includes('navigate')) {
+                    // Update navigation state
+                    document.querySelectorAll('nav button').forEach(btn => {
+                        btn.classList.remove('text-primary');
+                        btn.classList.add('text-text-secondary');
+                    });
+                    button.classList.remove('text-text-secondary');
+                    button.classList.add('text-primary');
+                }
+            });
+
+            // Notification badge animation
+            const badge = document.querySelector('[data-bind="notifications.unreadCount"]');
+            if (badge) {
+                setInterval(() => {
+                    badge.style.animation = 'pulse 2s infinite';
+                }, 5000);
+            }
+
+            // TODO: Implement proper notification system
+            // TODO: Add medication logging functionality
+            // TODO: Implement language learning session management
+            // TODO: Add calendar event creation/editing
+            // TODO: Implement progress tracking and analytics
+        })();
+    </script>
+</body>
+</html>
