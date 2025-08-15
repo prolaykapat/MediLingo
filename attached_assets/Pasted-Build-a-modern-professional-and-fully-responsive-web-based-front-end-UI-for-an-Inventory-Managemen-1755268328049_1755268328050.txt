@@ -1,0 +1,42 @@
+Build a modern, professional, and fully responsive web-based front-end UI for an Inventory Management System using React + Tailwind CSS (or any modern CSS framework).
+
+The application must include the following main dashboards and sections:
+
+1. **Main Inventory Management Dashboard**
+   - Clean top navigation bar with logo, app name, and user profile section.
+   - Left sidebar with navigation links: Dashboard, Sales, Purchases, Inventory, Reports, Settings.
+   - Quick summary cards showing: Total Products, Total Sales, Total Purchases, Low Stock Items.
+   - Interactive graphs and charts for: Monthly Sales vs Purchases, Current Stock Distribution.
+   - Notifications for low-stock and expiring products.
+
+2. **Sales Dashboard**
+   - Table listing all sales orders with columns: Order ID, Customer Name, Date, Status, Amount.
+   - Filters for date range, status, and customer.
+   - Button to create new sales order.
+   - Chart showing sales trends over the last 6 months.
+   - Summary panel: Total Sales, Pending Orders, Completed Orders.
+
+3. **Purchase Dashboard**
+   - Table listing all purchase orders with columns: Purchase ID, Vendor Name, Date, Status, Amount.
+   - Filters for date range, status, and vendor.
+   - Button to create new purchase order.
+   - Graph showing monthly purchase trends.
+   - Summary panel: Total Purchases, Pending Orders, Completed Orders.
+
+4. **Inventory Dashboard**
+   - Table listing products with columns: Product ID, Name, Category, Stock Level, Reorder Point, Status.
+   - Search bar and category filter.
+   - Stock level indicator bars (green for healthy, yellow for low, red for critical).
+   - Button to add new product.
+   - Chart showing stock levels per category.
+
+**Design Requirements:**
+- Use a **modern, clean, flat design** with subtle gradients and smooth animations.
+- Consistent color palette with primary accent color (blue or green).
+- Mobile-first responsive layout.
+- Cards, tables, and charts should have soft shadows, rounded corners, and padding for a premium feel.
+- Use **Chart.js or Recharts** for graphs.
+- Include hover effects, tooltips, and icons (Lucide or Heroicons) for better UX.
+- Keep all components modular and reusable.
+
+Deliver a fully coded, functional front-end ready to connect to a backend API.
