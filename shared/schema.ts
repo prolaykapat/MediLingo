@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, integer, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, boolean, decimal } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -8,82 +8,107 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
   name: text("name").notNull(),
+  role: text("role").notNull().default("admin"), // admin, manager, staff
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const medications = pgTable("medications", {
+export const categories = pgTable("categories", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
   name: text("name").notNull(),
-  dosage: text("dosage").notNull(),
-  frequency: text("frequency").notNull(), // "daily", "twice_daily", "weekly", etc.
-  times: jsonb("times").notNull(), // array of time strings ["08:00", "20:00"]
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const vendors = pgTable("vendors", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email"),
+  phone: text("phone"),
+  address: text("address"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const customers = pgTable("customers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email"),
+  phone: text("phone"),
+  address: text("address"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const products = pgTable("products", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  sku: text("sku").notNull().unique(),
+  categoryId: varchar("category_id").notNull().references(() => categories.id),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  cost: decimal("cost", { precision: 10, scale: 2 }).notNull(),
+  stockLevel: integer("stock_level").notNull().default(0),
+  reorderPoint: integer("reorder_point").notNull().default(10),
+  maxStock: integer("max_stock").notNull().default(100),
+  unit: text("unit").notNull().default("pcs"), // pcs, kg, liter, etc.
+  status: text("status").notNull().default("active"), // active, inactive, discontinued
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const purchaseOrders = pgTable("purchase_orders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vendorId: varchar("vendor_id").notNull().references(() => vendors.id),
+  orderNumber: text("order_number").notNull().unique(),
+  status: text("status").notNull().default("pending"), // pending, approved, received, cancelled
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  orderDate: timestamp("order_date").defaultNow(),
+  expectedDate: timestamp("expected_date"),
+  receivedDate: timestamp("received_date"),
   notes: text("notes"),
-  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const medicationLogs = pgTable("medication_logs", {
+export const purchaseOrderItems = pgTable("purchase_order_items", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  medicationId: varchar("medication_id").notNull().references(() => medications.id),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  scheduledTime: timestamp("scheduled_time").notNull(),
-  takenTime: timestamp("taken_time"),
-  status: text("status").notNull(), // "taken", "missed", "skipped"
+  purchaseOrderId: varchar("purchase_order_id").notNull().references(() => purchaseOrders.id),
+  productId: varchar("product_id").notNull().references(() => products.id),
+  quantity: integer("quantity").notNull(),
+  unitCost: decimal("unit_cost", { precision: 10, scale: 2 }).notNull(),
+  totalCost: decimal("total_cost", { precision: 10, scale: 2 }).notNull(),
+  receivedQuantity: integer("received_quantity").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const salesOrders = pgTable("sales_orders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  customerId: varchar("customer_id").notNull().references(() => customers.id),
+  orderNumber: text("order_number").notNull().unique(),
+  status: text("status").notNull().default("pending"), // pending, confirmed, shipped, delivered, cancelled
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  orderDate: timestamp("order_date").defaultNow(),
+  shippedDate: timestamp("shipped_date"),
+  deliveredDate: timestamp("delivered_date"),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const vocabularyWords = pgTable("vocabulary_words", {
+export const salesOrderItems = pgTable("sales_order_items", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  spanish: text("spanish").notNull(),
-  english: text("english").notNull(),
-  pronunciation: text("pronunciation"),
-  category: text("category").notNull().default("medical"),
-  difficulty: integer("difficulty").notNull().default(1), // 1-5
+  salesOrderId: varchar("sales_order_id").notNull().references(() => salesOrders.id),
+  productId: varchar("product_id").notNull().references(() => products.id),
+  quantity: integer("quantity").notNull(),
+  unitPrice: decimal("unit_price", { precision: 10, scale: 2 }).notNull(),
+  totalPrice: decimal("total_price", { precision: 10, scale: 2 }).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const userVocabularyProgress = pgTable("user_vocabulary_progress", {
+export const stockMovements = pgTable("stock_movements", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  wordId: varchar("word_id").notNull().references(() => vocabularyWords.id),
-  masteryLevel: integer("mastery_level").notNull().default(0), // 0-5
-  correctAnswers: integer("correct_answers").notNull().default(0),
-  totalAttempts: integer("total_attempts").notNull().default(0),
-  lastPracticed: timestamp("last_practiced"),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-export const lessons = pgTable("lessons", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  category: text("category").notNull().default("medical"),
-  difficulty: integer("difficulty").notNull().default(1),
-  wordIds: jsonb("word_ids").notNull(), // array of vocabulary word IDs
-  estimatedMinutes: integer("estimated_minutes").notNull().default(15),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-export const userLessonProgress = pgTable("user_lesson_progress", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  lessonId: varchar("lesson_id").notNull().references(() => lessons.id),
-  completionPercentage: integer("completion_percentage").notNull().default(0),
-  isCompleted: boolean("is_completed").default(false),
-  lastAccessed: timestamp("last_accessed"),
-  timeSpent: integer("time_spent").notNull().default(0), // minutes
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-export const studySessions = pgTable("study_sessions", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  lessonId: varchar("lesson_id").references(() => lessons.id),
-  duration: integer("duration").notNull(), // minutes
-  wordsStudied: integer("words_studied").notNull().default(0),
-  accuracy: integer("accuracy").notNull().default(0), // percentage
+  productId: varchar("product_id").notNull().references(() => products.id),
+  type: text("type").notNull(), // in, out, adjustment
+  quantity: integer("quantity").notNull(),
+  previousStock: integer("previous_stock").notNull(),
+  newStock: integer("new_stock").notNull(),
+  reference: text("reference"), // purchase order ID, sales order ID, etc.
+  notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -93,37 +118,47 @@ export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
 });
 
-export const insertMedicationSchema = createInsertSchema(medications).omit({
+export const insertCategorySchema = createInsertSchema(categories).omit({
   id: true,
   createdAt: true,
 });
 
-export const insertMedicationLogSchema = createInsertSchema(medicationLogs).omit({
+export const insertVendorSchema = createInsertSchema(vendors).omit({
   id: true,
   createdAt: true,
 });
 
-export const insertVocabularyWordSchema = createInsertSchema(vocabularyWords).omit({
+export const insertCustomerSchema = createInsertSchema(customers).omit({
   id: true,
   createdAt: true,
 });
 
-export const insertUserVocabularyProgressSchema = createInsertSchema(userVocabularyProgress).omit({
+export const insertProductSchema = createInsertSchema(products).omit({
   id: true,
   createdAt: true,
 });
 
-export const insertLessonSchema = createInsertSchema(lessons).omit({
+export const insertPurchaseOrderSchema = createInsertSchema(purchaseOrders).omit({
   id: true,
   createdAt: true,
 });
 
-export const insertUserLessonProgressSchema = createInsertSchema(userLessonProgress).omit({
+export const insertPurchaseOrderItemSchema = createInsertSchema(purchaseOrderItems).omit({
   id: true,
   createdAt: true,
 });
 
-export const insertStudySessionSchema = createInsertSchema(studySessions).omit({
+export const insertSalesOrderSchema = createInsertSchema(salesOrders).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSalesOrderItemSchema = createInsertSchema(salesOrderItems).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertStockMovementSchema = createInsertSchema(stockMovements).omit({
   id: true,
   createdAt: true,
 });
@@ -132,23 +167,29 @@ export const insertStudySessionSchema = createInsertSchema(studySessions).omit({
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 
-export type Medication = typeof medications.$inferSelect;
-export type InsertMedication = z.infer<typeof insertMedicationSchema>;
+export type Category = typeof categories.$inferSelect;
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
 
-export type MedicationLog = typeof medicationLogs.$inferSelect;
-export type InsertMedicationLog = z.infer<typeof insertMedicationLogSchema>;
+export type Vendor = typeof vendors.$inferSelect;
+export type InsertVendor = z.infer<typeof insertVendorSchema>;
 
-export type VocabularyWord = typeof vocabularyWords.$inferSelect;
-export type InsertVocabularyWord = z.infer<typeof insertVocabularyWordSchema>;
+export type Customer = typeof customers.$inferSelect;
+export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
 
-export type UserVocabularyProgress = typeof userVocabularyProgress.$inferSelect;
-export type InsertUserVocabularyProgress = z.infer<typeof insertUserVocabularyProgressSchema>;
+export type Product = typeof products.$inferSelect;
+export type InsertProduct = z.infer<typeof insertProductSchema>;
 
-export type Lesson = typeof lessons.$inferSelect;
-export type InsertLesson = z.infer<typeof insertLessonSchema>;
+export type PurchaseOrder = typeof purchaseOrders.$inferSelect;
+export type InsertPurchaseOrder = z.infer<typeof insertPurchaseOrderSchema>;
 
-export type UserLessonProgress = typeof userLessonProgress.$inferSelect;
-export type InsertUserLessonProgress = z.infer<typeof insertUserLessonProgressSchema>;
+export type PurchaseOrderItem = typeof purchaseOrderItems.$inferSelect;
+export type InsertPurchaseOrderItem = z.infer<typeof insertPurchaseOrderItemSchema>;
 
-export type StudySession = typeof studySessions.$inferSelect;
-export type InsertStudySession = z.infer<typeof insertStudySessionSchema>;
+export type SalesOrder = typeof salesOrders.$inferSelect;
+export type InsertSalesOrder = z.infer<typeof insertSalesOrderSchema>;
+
+export type SalesOrderItem = typeof salesOrderItems.$inferSelect;
+export type InsertSalesOrderItem = z.infer<typeof insertSalesOrderItemSchema>;
+
+export type StockMovement = typeof stockMovements.$inferSelect;
+export type InsertStockMovement = z.infer<typeof insertStockMovementSchema>;

@@ -1,20 +1,24 @@
 import { 
   type User, 
   type InsertUser,
-  type Medication,
-  type InsertMedication,
-  type MedicationLog,
-  type InsertMedicationLog,
-  type VocabularyWord,
-  type InsertVocabularyWord,
-  type UserVocabularyProgress,
-  type InsertUserVocabularyProgress,
-  type Lesson,
-  type InsertLesson,
-  type UserLessonProgress,
-  type InsertUserLessonProgress,
-  type StudySession,
-  type InsertStudySession
+  type Category,
+  type InsertCategory,
+  type Vendor,
+  type InsertVendor,
+  type Customer,
+  type InsertCustomer,
+  type Product,
+  type InsertProduct,
+  type PurchaseOrder,
+  type InsertPurchaseOrder,
+  type PurchaseOrderItem,
+  type InsertPurchaseOrderItem,
+  type SalesOrder,
+  type InsertSalesOrder,
+  type SalesOrderItem,
+  type InsertSalesOrderItem,
+  type StockMovement,
+  type InsertStockMovement
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -24,53 +28,63 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
 
-  // Medications
-  getMedication(id: string): Promise<Medication | undefined>;
-  getUserMedications(userId: string): Promise<Medication[]>;
-  createMedication(medication: InsertMedication): Promise<Medication>;
-  updateMedication(id: string, medication: Partial<Medication>): Promise<Medication | undefined>;
-  deleteMedication(id: string): Promise<boolean>;
+  // Categories
+  getCategories(): Promise<Category[]>;
+  getCategory(id: string): Promise<Category | undefined>;
+  createCategory(category: InsertCategory): Promise<Category>;
 
-  // Medication Logs
-  getMedicationLog(id: string): Promise<MedicationLog | undefined>;
-  getUserMedicationLogs(userId: string, date?: Date): Promise<MedicationLog[]>;
-  getMedicationLogs(medicationId: string): Promise<MedicationLog[]>;
-  createMedicationLog(log: InsertMedicationLog): Promise<MedicationLog>;
-  updateMedicationLog(id: string, log: Partial<MedicationLog>): Promise<MedicationLog | undefined>;
+  // Vendors
+  getVendors(): Promise<Vendor[]>;
+  getVendor(id: string): Promise<Vendor | undefined>;
+  createVendor(vendor: InsertVendor): Promise<Vendor>;
 
-  // Vocabulary
-  getVocabularyWord(id: string): Promise<VocabularyWord | undefined>;
-  getVocabularyWords(category?: string): Promise<VocabularyWord[]>;
-  createVocabularyWord(word: InsertVocabularyWord): Promise<VocabularyWord>;
+  // Customers
+  getCustomers(): Promise<Customer[]>;
+  getCustomer(id: string): Promise<Customer | undefined>;
+  createCustomer(customer: InsertCustomer): Promise<Customer>;
 
-  // User Vocabulary Progress
-  getUserVocabularyProgress(userId: string, wordId?: string): Promise<UserVocabularyProgress[]>;
-  createOrUpdateVocabularyProgress(progress: InsertUserVocabularyProgress): Promise<UserVocabularyProgress>;
+  // Products
+  getProducts(): Promise<Product[]>;
+  getProduct(id: string): Promise<Product | undefined>;
+  createProduct(product: InsertProduct): Promise<Product>;
+  updateProduct(id: string, product: Partial<Product>): Promise<Product | undefined>;
 
-  // Lessons
-  getLesson(id: string): Promise<Lesson | undefined>;
-  getLessons(category?: string): Promise<Lesson[]>;
-  createLesson(lesson: InsertLesson): Promise<Lesson>;
+  // Purchase Orders
+  getPurchaseOrders(): Promise<PurchaseOrder[]>;
+  getPurchaseOrder(id: string): Promise<PurchaseOrder | undefined>;
+  createPurchaseOrder(order: InsertPurchaseOrder): Promise<PurchaseOrder>;
+  updatePurchaseOrder(id: string, order: Partial<PurchaseOrder>): Promise<PurchaseOrder | undefined>;
 
-  // User Lesson Progress
-  getUserLessonProgress(userId: string, lessonId?: string): Promise<UserLessonProgress[]>;
-  createOrUpdateLessonProgress(progress: InsertUserLessonProgress): Promise<UserLessonProgress>;
+  // Purchase Order Items
+  getPurchaseOrderItems(orderId: string): Promise<PurchaseOrderItem[]>;
+  createPurchaseOrderItem(item: InsertPurchaseOrderItem): Promise<PurchaseOrderItem>;
 
-  // Study Sessions
-  getStudySession(id: string): Promise<StudySession | undefined>;
-  getUserStudySessions(userId: string): Promise<StudySession[]>;
-  createStudySession(session: InsertStudySession): Promise<StudySession>;
+  // Sales Orders
+  getSalesOrders(): Promise<SalesOrder[]>;
+  getSalesOrder(id: string): Promise<SalesOrder | undefined>;
+  createSalesOrder(order: InsertSalesOrder): Promise<SalesOrder>;
+  updateSalesOrder(id: string, order: Partial<SalesOrder>): Promise<SalesOrder | undefined>;
+
+  // Sales Order Items
+  getSalesOrderItems(orderId: string): Promise<SalesOrderItem[]>;
+  createSalesOrderItem(item: InsertSalesOrderItem): Promise<SalesOrderItem>;
+
+  // Stock Movements
+  getStockMovements(productId?: string): Promise<StockMovement[]>;
+  createStockMovement(movement: InsertStockMovement): Promise<StockMovement>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User> = new Map();
-  private medications: Map<string, Medication> = new Map();
-  private medicationLogs: Map<string, MedicationLog> = new Map();
-  private vocabularyWords: Map<string, VocabularyWord> = new Map();
-  private userVocabularyProgress: Map<string, UserVocabularyProgress> = new Map();
-  private lessons: Map<string, Lesson> = new Map();
-  private userLessonProgress: Map<string, UserLessonProgress> = new Map();
-  private studySessions: Map<string, StudySession> = new Map();
+  private categories: Map<string, Category> = new Map();
+  private vendors: Map<string, Vendor> = new Map();
+  private customers: Map<string, Customer> = new Map();
+  private products: Map<string, Product> = new Map();
+  private purchaseOrders: Map<string, PurchaseOrder> = new Map();
+  private purchaseOrderItems: Map<string, PurchaseOrderItem> = new Map();
+  private salesOrders: Map<string, SalesOrder> = new Map();
+  private salesOrderItems: Map<string, SalesOrderItem> = new Map();
+  private stockMovements: Map<string, StockMovement> = new Map();
 
   constructor() {
     this.initializeDefaultData();
@@ -80,86 +94,65 @@ export class MemStorage implements IStorage {
     // Create default user
     const defaultUser: User = {
       id: "default-user",
-      username: "alex",
-      email: "alex@example.com",
-      name: "Alex",
+      username: "admin",
+      email: "admin@inventoryms.com",
+      name: "Admin User",
+      role: "admin",
       createdAt: new Date(),
     };
     this.users.set(defaultUser.id, defaultUser);
 
-    // Create default vocabulary words
-    const defaultWords: VocabularyWord[] = [
-      {
-        id: "word-1",
-        spanish: "Medicina",
-        english: "Medicine",
-        pronunciation: "meh-dee-SEE-nah",
-        category: "medical",
-        difficulty: 1,
-        createdAt: new Date(),
-      },
-      {
-        id: "word-2",
-        spanish: "Dolor",
-        english: "Pain",
-        pronunciation: "doh-LOHR",
-        category: "medical",
-        difficulty: 1,
-        createdAt: new Date(),
-      },
-      {
-        id: "word-3",
-        spanish: "Píldora",
-        english: "Pill",
-        pronunciation: "PEEL-doh-rah",
-        category: "medical",
-        difficulty: 2,
-        createdAt: new Date(),
-      },
+    // Create default categories
+    const defaultCategories: Category[] = [
+      { id: "cat-1", name: "Electronics", description: "Electronic devices and components", createdAt: new Date() },
+      { id: "cat-2", name: "Clothing", description: "Apparel and fashion items", createdAt: new Date() },
+      { id: "cat-3", name: "Home & Garden", description: "Home improvement and garden supplies", createdAt: new Date() },
+      { id: "cat-4", name: "Books", description: "Books and educational materials", createdAt: new Date() },
+      { id: "cat-5", name: "Sports", description: "Sports equipment and accessories", createdAt: new Date() },
     ];
+    defaultCategories.forEach(cat => this.categories.set(cat.id, cat));
 
-    defaultWords.forEach(word => this.vocabularyWords.set(word.id, word));
-
-    // Create default medications
-    const defaultMedications: Medication[] = [
-      {
-        id: "med-1",
-        userId: defaultUser.id,
-        name: "Metformin",
-        dosage: "500mg",
-        frequency: "twice_daily",
-        times: ["08:00", "20:00"],
-        notes: "With meals",
-        isActive: true,
-        createdAt: new Date(),
-      },
-      {
-        id: "med-2",
-        userId: defaultUser.id,
-        name: "Lisinopril",
-        dosage: "10mg",
-        frequency: "daily",
-        times: ["14:30"],
-        notes: "For blood pressure",
-        isActive: true,
-        createdAt: new Date(),
-      },
+    // Create default vendors
+    const defaultVendors: Vendor[] = [
+      { id: "vendor-1", name: "TechSupply Co.", email: "sales@techsupply.com", phone: "+1-555-0101", address: "123 Tech Street, Silicon Valley, CA", createdAt: new Date() },
+      { id: "vendor-2", name: "Fashion Wholesale", email: "orders@fashionwholesale.com", phone: "+1-555-0102", address: "456 Fashion Ave, New York, NY", createdAt: new Date() },
+      { id: "vendor-3", name: "Home Depot Supplies", email: "b2b@homedepot.com", phone: "+1-555-0103", address: "789 Home Blvd, Atlanta, GA", createdAt: new Date() },
     ];
+    defaultVendors.forEach(vendor => this.vendors.set(vendor.id, vendor));
 
-    defaultMedications.forEach(med => this.medications.set(med.id, med));
+    // Create default customers
+    const defaultCustomers: Customer[] = [
+      { id: "cust-1", name: "John Doe", email: "john.doe@email.com", phone: "+1-555-0201", address: "123 Main St, Anytown, USA", createdAt: new Date() },
+      { id: "cust-2", name: "Jane Smith", email: "jane.smith@email.com", phone: "+1-555-0202", address: "456 Oak Ave, Somewhere, USA", createdAt: new Date() },
+      { id: "cust-3", name: "Bob Johnson", email: "bob.johnson@email.com", phone: "+1-555-0203", address: "789 Pine Rd, Elsewhere, USA", createdAt: new Date() },
+      { id: "cust-4", name: "Alice Brown", email: "alice.brown@email.com", phone: "+1-555-0204", address: "321 Elm St, Nowhere, USA", createdAt: new Date() },
+    ];
+    defaultCustomers.forEach(customer => this.customers.set(customer.id, customer));
 
-    // Create default lesson
-    const defaultLesson: Lesson = {
-      id: "lesson-1",
-      title: "Spanish Basics - Medical Terms",
-      description: "Learn essential medical vocabulary",
-      category: "medical",
-      difficulty: 1,
-      wordIds: ["word-1", "word-2", "word-3"],
-      estimatedMinutes: 15,
-      createdAt: new Date(),
-    };
-    this.lessons.set(defaultLesson.id, defaultLesson);
+    // Create default products
+    const defaultProducts: Product[] = [
+      { id: "prod-1", name: "Wireless Headphones", description: "High-quality wireless headphones", sku: "WH001", categoryId: "cat-1", price: "99.99", cost: "60.00", stockLevel: 45, reorderPoint: 10, maxStock: 100, unit: "pcs", status: "active", createdAt: new Date() },
+      { id: "prod-2", name: "Bluetooth Speaker", description: "Portable Bluetooth speaker", sku: "BS002", categoryId: "cat-1", price: "79.99", cost: "45.00", stockLevel: 8, reorderPoint: 15, maxStock: 80, unit: "pcs", status: "active", createdAt: new Date() },
+      { id: "prod-3", name: "Cotton T-Shirt", description: "100% cotton comfortable t-shirt", sku: "TS003", categoryId: "cat-2", price: "19.99", cost: "8.00", stockLevel: 120, reorderPoint: 20, maxStock: 200, unit: "pcs", status: "active", createdAt: new Date() },
+      { id: "prod-4", name: "Garden Hose", description: "50ft flexible garden hose", sku: "GH004", categoryId: "cat-3", price: "29.99", cost: "15.00", stockLevel: 5, reorderPoint: 12, maxStock: 50, unit: "pcs", status: "active", createdAt: new Date() },
+      { id: "prod-5", name: "Programming Book", description: "Learn React in 30 days", sku: "PB005", categoryId: "cat-4", price: "39.99", cost: "20.00", stockLevel: 25, reorderPoint: 8, maxStock: 60, unit: "pcs", status: "active", createdAt: new Date() },
+    ];
+    defaultProducts.forEach(product => this.products.set(product.id, product));
+
+    // Create sample purchase orders
+    const defaultPurchaseOrders: PurchaseOrder[] = [
+      { id: "po-1", vendorId: "vendor-1", orderNumber: "PO-2024-001", status: "received", totalAmount: "1200.00", orderDate: new Date("2024-01-15"), expectedDate: new Date("2024-01-25"), receivedDate: new Date("2024-01-24"), notes: "Bulk electronics order", createdAt: new Date("2024-01-15") },
+      { id: "po-2", vendorId: "vendor-2", orderNumber: "PO-2024-002", status: "pending", totalAmount: "800.00", orderDate: new Date("2024-01-20"), expectedDate: new Date("2024-02-01"), receivedDate: null, notes: "Winter clothing collection", createdAt: new Date("2024-01-20") },
+    ];
+    defaultPurchaseOrders.forEach(po => this.purchaseOrders.set(po.id, po));
+
+    // Create sample sales orders
+    const defaultSalesOrders: SalesOrder[] = [
+      { id: "so-1", customerId: "cust-1", orderNumber: "SO-2024-001", status: "delivered", totalAmount: "199.98", orderDate: new Date("2024-01-18"), shippedDate: new Date("2024-01-19"), deliveredDate: new Date("2024-01-22"), notes: "Electronics bundle", createdAt: new Date("2024-01-18") },
+      { id: "so-2", customerId: "cust-2", orderNumber: "SO-2024-002", status: "shipped", totalAmount: "59.97", orderDate: new Date("2024-01-22"), shippedDate: new Date("2024-01-23"), deliveredDate: null, notes: "Clothing order", createdAt: new Date("2024-01-22") },
+      { id: "so-3", customerId: "cust-3", orderNumber: "SO-2024-003", status: "pending", totalAmount: "129.96", orderDate: new Date("2024-01-25"), shippedDate: null, deliveredDate: null, notes: "Home improvement items", createdAt: new Date("2024-01-25") },
+    ];
+    defaultSalesOrders.forEach(so => this.salesOrders.set(so.id, so));
   }
 
   // Users
@@ -178,181 +171,164 @@ export class MemStorage implements IStorage {
     return user;
   }
 
-  // Medications
-  async getMedication(id: string): Promise<Medication | undefined> {
-    return this.medications.get(id);
+  // Categories
+  async getCategories(): Promise<Category[]> {
+    return Array.from(this.categories.values());
   }
 
-  async getUserMedications(userId: string): Promise<Medication[]> {
-    return Array.from(this.medications.values()).filter(med => med.userId === userId && med.isActive);
+  async getCategory(id: string): Promise<Category | undefined> {
+    return this.categories.get(id);
   }
 
-  async createMedication(insertMedication: InsertMedication): Promise<Medication> {
+  async createCategory(insertCategory: InsertCategory): Promise<Category> {
     const id = randomUUID();
-    const medication: Medication = { ...insertMedication, id, createdAt: new Date() };
-    this.medications.set(id, medication);
-    return medication;
+    const category: Category = { ...insertCategory, id, createdAt: new Date() };
+    this.categories.set(id, category);
+    return category;
   }
 
-  async updateMedication(id: string, updates: Partial<Medication>): Promise<Medication | undefined> {
-    const existing = this.medications.get(id);
+  // Vendors
+  async getVendors(): Promise<Vendor[]> {
+    return Array.from(this.vendors.values());
+  }
+
+  async getVendor(id: string): Promise<Vendor | undefined> {
+    return this.vendors.get(id);
+  }
+
+  async createVendor(insertVendor: InsertVendor): Promise<Vendor> {
+    const id = randomUUID();
+    const vendor: Vendor = { ...insertVendor, id, createdAt: new Date() };
+    this.vendors.set(id, vendor);
+    return vendor;
+  }
+
+  // Customers
+  async getCustomers(): Promise<Customer[]> {
+    return Array.from(this.customers.values());
+  }
+
+  async getCustomer(id: string): Promise<Customer | undefined> {
+    return this.customers.get(id);
+  }
+
+  async createCustomer(insertCustomer: InsertCustomer): Promise<Customer> {
+    const id = randomUUID();
+    const customer: Customer = { ...insertCustomer, id, createdAt: new Date() };
+    this.customers.set(id, customer);
+    return customer;
+  }
+
+  // Products
+  async getProducts(): Promise<Product[]> {
+    return Array.from(this.products.values());
+  }
+
+  async getProduct(id: string): Promise<Product | undefined> {
+    return this.products.get(id);
+  }
+
+  async createProduct(insertProduct: InsertProduct): Promise<Product> {
+    const id = randomUUID();
+    const product: Product = { ...insertProduct, id, createdAt: new Date() };
+    this.products.set(id, product);
+    return product;
+  }
+
+  async updateProduct(id: string, updates: Partial<Product>): Promise<Product | undefined> {
+    const existing = this.products.get(id);
     if (!existing) return undefined;
     
     const updated = { ...existing, ...updates };
-    this.medications.set(id, updated);
+    this.products.set(id, updated);
     return updated;
   }
 
-  async deleteMedication(id: string): Promise<boolean> {
-    return this.medications.delete(id);
+  // Purchase Orders
+  async getPurchaseOrders(): Promise<PurchaseOrder[]> {
+    return Array.from(this.purchaseOrders.values());
   }
 
-  // Medication Logs
-  async getMedicationLog(id: string): Promise<MedicationLog | undefined> {
-    return this.medicationLogs.get(id);
+  async getPurchaseOrder(id: string): Promise<PurchaseOrder | undefined> {
+    return this.purchaseOrders.get(id);
   }
 
-  async getUserMedicationLogs(userId: string, date?: Date): Promise<MedicationLog[]> {
-    const logs = Array.from(this.medicationLogs.values()).filter(log => log.userId === userId);
-    
-    if (date) {
-      const startOfDay = new Date(date);
-      startOfDay.setHours(0, 0, 0, 0);
-      const endOfDay = new Date(date);
-      endOfDay.setHours(23, 59, 59, 999);
-      
-      return logs.filter(log => 
-        log.scheduledTime >= startOfDay && log.scheduledTime <= endOfDay
-      );
-    }
-    
-    return logs;
-  }
-
-  async getMedicationLogs(medicationId: string): Promise<MedicationLog[]> {
-    return Array.from(this.medicationLogs.values()).filter(log => log.medicationId === medicationId);
-  }
-
-  async createMedicationLog(insertLog: InsertMedicationLog): Promise<MedicationLog> {
+  async createPurchaseOrder(insertOrder: InsertPurchaseOrder): Promise<PurchaseOrder> {
     const id = randomUUID();
-    const log: MedicationLog = { ...insertLog, id, createdAt: new Date() };
-    this.medicationLogs.set(id, log);
-    return log;
+    const order: PurchaseOrder = { ...insertOrder, id, createdAt: new Date() };
+    this.purchaseOrders.set(id, order);
+    return order;
   }
 
-  async updateMedicationLog(id: string, updates: Partial<MedicationLog>): Promise<MedicationLog | undefined> {
-    const existing = this.medicationLogs.get(id);
+  async updatePurchaseOrder(id: string, updates: Partial<PurchaseOrder>): Promise<PurchaseOrder | undefined> {
+    const existing = this.purchaseOrders.get(id);
     if (!existing) return undefined;
     
     const updated = { ...existing, ...updates };
-    this.medicationLogs.set(id, updated);
+    this.purchaseOrders.set(id, updated);
     return updated;
   }
 
-  // Vocabulary
-  async getVocabularyWord(id: string): Promise<VocabularyWord | undefined> {
-    return this.vocabularyWords.get(id);
+  // Purchase Order Items
+  async getPurchaseOrderItems(orderId: string): Promise<PurchaseOrderItem[]> {
+    return Array.from(this.purchaseOrderItems.values()).filter(item => item.purchaseOrderId === orderId);
   }
 
-  async getVocabularyWords(category?: string): Promise<VocabularyWord[]> {
-    const words = Array.from(this.vocabularyWords.values());
-    return category ? words.filter(word => word.category === category) : words;
-  }
-
-  async createVocabularyWord(insertWord: InsertVocabularyWord): Promise<VocabularyWord> {
+  async createPurchaseOrderItem(insertItem: InsertPurchaseOrderItem): Promise<PurchaseOrderItem> {
     const id = randomUUID();
-    const word: VocabularyWord = { ...insertWord, id, createdAt: new Date() };
-    this.vocabularyWords.set(id, word);
-    return word;
+    const item: PurchaseOrderItem = { ...insertItem, id, createdAt: new Date() };
+    this.purchaseOrderItems.set(id, item);
+    return item;
   }
 
-  // User Vocabulary Progress
-  async getUserVocabularyProgress(userId: string, wordId?: string): Promise<UserVocabularyProgress[]> {
-    const progress = Array.from(this.userVocabularyProgress.values()).filter(p => p.userId === userId);
-    return wordId ? progress.filter(p => p.wordId === wordId) : progress;
+  // Sales Orders
+  async getSalesOrders(): Promise<SalesOrder[]> {
+    return Array.from(this.salesOrders.values());
   }
 
-  async createOrUpdateVocabularyProgress(insertProgress: InsertUserVocabularyProgress): Promise<UserVocabularyProgress> {
-    const existing = Array.from(this.userVocabularyProgress.values()).find(
-      p => p.userId === insertProgress.userId && p.wordId === insertProgress.wordId
-    );
-
-    if (existing) {
-      const updated = { ...existing, ...insertProgress, lastPracticed: new Date() };
-      this.userVocabularyProgress.set(existing.id, updated);
-      return updated;
-    } else {
-      const id = randomUUID();
-      const progress: UserVocabularyProgress = { 
-        ...insertProgress, 
-        id, 
-        lastPracticed: new Date(),
-        createdAt: new Date() 
-      };
-      this.userVocabularyProgress.set(id, progress);
-      return progress;
-    }
+  async getSalesOrder(id: string): Promise<SalesOrder | undefined> {
+    return this.salesOrders.get(id);
   }
 
-  // Lessons
-  async getLesson(id: string): Promise<Lesson | undefined> {
-    return this.lessons.get(id);
-  }
-
-  async getLessons(category?: string): Promise<Lesson[]> {
-    const lessons = Array.from(this.lessons.values());
-    return category ? lessons.filter(lesson => lesson.category === category) : lessons;
-  }
-
-  async createLesson(insertLesson: InsertLesson): Promise<Lesson> {
+  async createSalesOrder(insertOrder: InsertSalesOrder): Promise<SalesOrder> {
     const id = randomUUID();
-    const lesson: Lesson = { ...insertLesson, id, createdAt: new Date() };
-    this.lessons.set(id, lesson);
-    return lesson;
+    const order: SalesOrder = { ...insertOrder, id, createdAt: new Date() };
+    this.salesOrders.set(id, order);
+    return order;
   }
 
-  // User Lesson Progress
-  async getUserLessonProgress(userId: string, lessonId?: string): Promise<UserLessonProgress[]> {
-    const progress = Array.from(this.userLessonProgress.values()).filter(p => p.userId === userId);
-    return lessonId ? progress.filter(p => p.lessonId === lessonId) : progress;
+  async updateSalesOrder(id: string, updates: Partial<SalesOrder>): Promise<SalesOrder | undefined> {
+    const existing = this.salesOrders.get(id);
+    if (!existing) return undefined;
+    
+    const updated = { ...existing, ...updates };
+    this.salesOrders.set(id, updated);
+    return updated;
   }
 
-  async createOrUpdateLessonProgress(insertProgress: InsertUserLessonProgress): Promise<UserLessonProgress> {
-    const existing = Array.from(this.userLessonProgress.values()).find(
-      p => p.userId === insertProgress.userId && p.lessonId === insertProgress.lessonId
-    );
-
-    if (existing) {
-      const updated = { ...existing, ...insertProgress, lastAccessed: new Date() };
-      this.userLessonProgress.set(existing.id, updated);
-      return updated;
-    } else {
-      const id = randomUUID();
-      const progress: UserLessonProgress = { 
-        ...insertProgress, 
-        id, 
-        lastAccessed: new Date(),
-        createdAt: new Date() 
-      };
-      this.userLessonProgress.set(id, progress);
-      return progress;
-    }
+  // Sales Order Items
+  async getSalesOrderItems(orderId: string): Promise<SalesOrderItem[]> {
+    return Array.from(this.salesOrderItems.values()).filter(item => item.salesOrderId === orderId);
   }
 
-  // Study Sessions
-  async getStudySession(id: string): Promise<StudySession | undefined> {
-    return this.studySessions.get(id);
-  }
-
-  async getUserStudySessions(userId: string): Promise<StudySession[]> {
-    return Array.from(this.studySessions.values()).filter(session => session.userId === userId);
-  }
-
-  async createStudySession(insertSession: InsertStudySession): Promise<StudySession> {
+  async createSalesOrderItem(insertItem: InsertSalesOrderItem): Promise<SalesOrderItem> {
     const id = randomUUID();
-    const session: StudySession = { ...insertSession, id, createdAt: new Date() };
-    this.studySessions.set(id, session);
-    return session;
+    const item: SalesOrderItem = { ...insertItem, id, createdAt: new Date() };
+    this.salesOrderItems.set(id, item);
+    return item;
+  }
+
+  // Stock Movements
+  async getStockMovements(productId?: string): Promise<StockMovement[]> {
+    const movements = Array.from(this.stockMovements.values());
+    return productId ? movements.filter(movement => movement.productId === productId) : movements;
+  }
+
+  async createStockMovement(insertMovement: InsertStockMovement): Promise<StockMovement> {
+    const id = randomUUID();
+    const movement: StockMovement = { ...insertMovement, id, createdAt: new Date() };
+    this.stockMovements.set(id, movement);
+    return movement;
   }
 }
 

@@ -3,29 +3,35 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Home from "@/pages/home";
-import Learning from "@/pages/learning";
-import Medications from "@/pages/medications";
-import Calendar from "@/pages/calendar";
-import Progress from "@/pages/progress";
+import Dashboard from "@/pages/dashboard";
+import Sales from "@/pages/sales";
+import Purchases from "@/pages/purchases";
+import Inventory from "@/pages/inventory";
+import Reports from "@/pages/reports";
+import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
-import BottomNavigation from "@/components/bottom-navigation";
-import FloatingActionButton from "@/components/floating-action-button";
+import Sidebar from "@/components/sidebar";
+import TopNavigation from "@/components/top-navigation";
 
 function Router() {
   return (
-    <>
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/learning" component={Learning} />
-        <Route path="/medications" component={Medications} />
-        <Route path="/calendar" component={Calendar} />
-        <Route path="/progress" component={Progress} />
-        <Route component={NotFound} />
-      </Switch>
-      <BottomNavigation />
-      <FloatingActionButton />
-    </>
+    <div className="flex h-screen bg-background-main">
+      <Sidebar />
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <TopNavigation />
+        <main className="flex-1 overflow-auto">
+          <Switch>
+            <Route path="/" component={Dashboard} />
+            <Route path="/sales" component={Sales} />
+            <Route path="/purchases" component={Purchases} />
+            <Route path="/inventory" component={Inventory} />
+            <Route path="/reports" component={Reports} />
+            <Route path="/settings" component={Settings} />
+            <Route component={NotFound} />
+          </Switch>
+        </main>
+      </div>
+    </div>
   );
 }
 
